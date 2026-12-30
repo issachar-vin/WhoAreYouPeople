@@ -81,7 +81,7 @@ The Whispers window keeps every whisper conversation in one window, saved betwee
 - **Conversation list (left):** everyone you've whispered with, newest first, with class icon (or a Battle.net icon), class-coloured name and an unread count. Click a name to open the conversation. Right-click it to remove that conversation.
 - **Conversation (right):** time-stamped messages from both sides. Item links stay clickable, and the mouse wheel scrolls back through up to 150 messages per person.
 - **Header:** their level, class, guild and zone, with **Card** (opens the player card) and **Invite** buttons. For a Battle.net friend it shows what they're playing; Card and Invite appear while they're on a WoW Forever character.
-- **Reply box:** type at the bottom and press Enter to whisper back. Replies to Battle.net friends go out as Battle.net whispers.
+- **Reply box:** type at the bottom and press Enter to whisper back. Replies to Battle.net friends go out as Battle.net whispers. While the window is open, your open-chat key (usually Enter) puts the cursor in the reply box instead of the normal chat box, and shift-clicking an item or link adds it to your reply. The game doesn't allow key changes in combat, so if you open or close the window in combat, Enter switches over when combat ends.
 - **Spam:** whispers flagged as spam are left out of the window.
 
 The *Whisper window* settings section controls it:
@@ -89,7 +89,7 @@ The *Whisper window* settings section controls it:
 | Setting | Default | What it does |
 |---|---|---|
 | Keep whispers in the Whispers window | On | Main switch. Off = no window and no saved history. |
-| When someone whispers you | Do nothing | **Do nothing**, **Open the Whispers window**, or **Show a toast**: a small notice with their name and message. Click the toast to open the Whispers window on that conversation, right-click to dismiss it. A newer whisper replaces it and shows *+1 more*. Nothing pops up while the Whispers window is already open. |
+| When someone whispers you | Do nothing | **Do nothing**, **Open the Whispers window**, or **Show a toast**: a small notice with their name and message. Click the toast to open the Whispers window on that conversation; click its X or right-click it to dismiss it. A newer whisper replaces it and shows *+1 more*. Nothing pops up while the Whispers window is already open. |
 | Toast stays for | 8 seconds | 4, 8 or 15 seconds, or until clicked. Hovering keeps it up. |
 | Move the toast | | Shows a blue box you drag to where toasts appear. It also shows in the game's Edit Mode, and `/wi toast` does the same. |
 | Take whispers out of the normal chat window | Off | Whispers, yours and theirs, only appear in the Whispers window. |
@@ -223,6 +223,7 @@ Newest changes first.
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.4.0 | Dec 30, 2026 | While the Whispers window is open, Enter goes to its reply box instead of normal chat, and shift-clicking items or links puts them in your reply. The whisper toast has a close X in its top-right corner. |
 | 3.3.0 | Nov 22, 2026 | New whispers can show a toast instead: click it to open the Whispers window, with an adjustable duration and a position you set in Edit Mode or with `/wi toast`. The "Open the window when someone whispers you" switch is now the *When someone whispers you* choice (your setting is kept). New switch: open the player card when someone whispers you. |
 | 3.2.1 | Nov 21, 2026 | Esc no longer closes the Whispers window; it still closes the settings, the player card and the Armory box. |
 | 3.2.0 | Nov 21, 2026 | The Whispers window can be resized from its bottom-right corner and remembers its size. The conversation list shows as many people as fit. |

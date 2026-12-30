@@ -37,8 +37,8 @@ Every whisper conversation in one window, saved between sessions, Battle.net whi
 - A conversation list with class icons, class-coloured names and unread counts
 - Time-stamped messages with clickable item links, and up to 150 messages of history per person
 - A header showing their level, class, guild and zone, with Card and Invite buttons
-- A reply box: type and press Enter to whisper back (as a Battle.net whisper for Battle.net friends)
-- On a new whisper: do nothing, open the window, or show a **toast** you can click to open it. Pick how long toasts stay and where they appear (in Edit Mode or with `/wi toast`)
+- A reply box: type and press Enter to whisper back (as a Battle.net whisper for Battle.net friends). While the window is open, Enter jumps straight to it, and shift-clicking items or links adds them to your reply
+- On a new whisper: do nothing, open the window, or show a **toast** you can click to open it (or close with its X). Pick how long toasts stay and where they appear (in Edit Mode or with `/wi toast`)
 - Optional: take whispers out of normal chat entirely
 
 ### Class and role icons

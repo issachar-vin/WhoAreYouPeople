@@ -16,6 +16,7 @@ local Print = ns.Print
 -- A Blizzard-style window just for whispers: people on the left, the
 -- conversation and a reply box on the right. History is saved between sessions.
 local messenger, selectedConvo
+local WantReplyKey   -- defined with the keyboard handling below
 local MAX_LIST, MAX_HISTORY = 40, 150     -- list rows made; only those that fit are shown
 local MIN_W, MIN_H, MAX_W, MAX_H = 480, 260, 1200, 900
 local DEFAULT_W, DEFAULT_H = 600, 400
@@ -129,6 +130,63 @@ local function RefreshMessenger()
     if btn.full == selectedConvo then btn.unread:SetText("") end
   end
 end
+
+---------------------------------------------------------------- keyboard
+-- While the window is open, the game's "open chat" key (usually Enter) goes to
+-- the reply box instead of the chat frame, through an override binding.
+-- Bindings can't change in combat, so a change asked for then waits for it to end.
+local replyKey = CreateFrame("Button", "WhoAreYouPeopleReplyKey", UIParent)
+local wantKey, keySet = false, false
+
+local function OpenNormalChat()
+  if ChatFrameUtil and ChatFrameUtil.OpenChat then
+    ChatFrameUtil.OpenChat("")
+  elseif ChatFrame_OpenChat then
+    ChatFrame_OpenChat("")
+  end
+end
+
+replyKey:SetScript("OnClick", function()
+  if messenger and messenger:IsShown() and messenger.reply:IsShown() then
+    messenger.reply:SetFocus()
+  else
+    OpenNormalChat()   -- e.g. the window was closed in combat, before the key could be handed back
+  end
+end)
+
+local function SyncReplyKey()
+  if wantKey == keySet or InCombatLockdown() then return end
+  if wantKey then
+    for _, key in ipairs({ GetBindingKey("OPENCHAT") }) do
+      SetOverrideBindingClick(replyKey, false, key, "WhoAreYouPeopleReplyKey")
+    end
+  else
+    ClearOverrideBindings(replyKey)
+  end
+  keySet = wantKey
+end
+replyKey:RegisterEvent("PLAYER_REGEN_ENABLED")
+replyKey:SetScript("OnEvent", SyncReplyKey)
+
+WantReplyKey = function(want)
+  wantKey = want
+  SyncReplyKey()
+end
+
+-- Shift-clicking an item or a link asks the game to insert it into chat; while
+-- the reply box has the cursor, it goes there. Newer clients renamed the game
+-- function, and one may call the other, so the same link at the same moment is
+-- only inserted once.
+local lastLink, lastLinkTime
+local function InsertLink(text)
+  if not text or not (messenger and messenger:IsShown() and messenger.reply:HasFocus()) then return end
+  local now = GetTime()
+  if text == lastLink and now == lastLinkTime then return end
+  lastLink, lastLinkTime = text, now
+  messenger.reply:Insert(text)
+end
+if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", InsertLink) end
+if ChatFrameUtil and ChatFrameUtil.InsertLink then hooksecurefunc(ChatFrameUtil, "InsertLink", InsertLink) end
 
 local function BuildMessenger()
   local size = ns.DB.messengerSize or {}
@@ -261,7 +319,11 @@ local function BuildMessenger()
   eb:HookScript("OnEditFocusGained", function() hint:Hide() end)
   eb:HookScript("OnEditFocusLost", function(self) if (self:GetText() or "") == "" then hint:Show() end end)
 
-  m:SetScript("OnShow", RefreshMessenger)
+  m:SetScript("OnShow", function()
+    RefreshMessenger()
+    WantReplyKey(true)
+  end)
+  m:SetScript("OnHide", function() WantReplyKey(false) end)
   m:Hide()
 end
 

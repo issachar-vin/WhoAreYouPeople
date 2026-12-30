@@ -41,7 +41,10 @@ local function NewObject(kind, name)
     GetChecked = function(self) return self._checked end,
     SetChecked = function(self, v) self._checked = v end,
     AddMessage = function(self, msg) if VERBOSE and rawget(self, "_name") == "ChatFrame1" then print("  [chat] " .. tostring(msg)) end end,
-    HasFocus = function() return false end,
+    SetFocus = function(self) self._focus = true end,
+    ClearFocus = function(self) self._focus = false end,
+    HasFocus = function(self) return self._focus == true end,
+    Insert = function(self, t) self._text = (self._text or "") .. t end,
     GetID = function() return 1 end,
   }
   return setmetatable(o, { __index = function(_, k)
@@ -103,7 +106,22 @@ ChatFrame_AddMessageEventFilter = function(event, fn)
   table.insert(chatFilters[event], fn)
 end
 ChatFrame_RemoveMessageEventFilter = function() end
-hooksecurefunc = function() end
+-- runs the original, then the hook, like the game does
+function hooksecurefunc(a, b, c)
+  local tbl, name, hook = _G, a, b
+  if type(a) == "table" then tbl, name, hook = a, b, c end
+  local orig = tbl[name]
+  tbl[name] = function(...) local r = orig(...); hook(...); return r end
+end
+-- with no chat edit box open, the game's insert does nothing and returns false
+function ChatEdit_InsertLink() return false end
+function ChatFrame_OpenChat() end
+-- key bindings: the open-chat key is Enter; overrides are recorded per key
+local overrides, inCombat = {}, false
+function GetBindingKey(action) if action == "OPENCHAT" then return "ENTER" end end
+function SetOverrideBindingClick(owner, prio, key, button) overrides[key] = button end
+function ClearOverrideBindings() overrides = {} end
+function InCombatLockdown() return inCombat end
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 tinsert, tremove = table.insert, table.remove
@@ -243,6 +261,10 @@ check(t and t._shown and t.full == "Addled Ark", "a whisper did not show a toast
 check(WhoAreYouPeopleCard and WhoAreYouPeopleCard._shown, "a whisper did not open the player card")
 RunFilters("CHAT_MSG_BN_WHISPER", "want to run Deadmines?", "Friend", "", "", "", "", 0, 0, "", 0, 102, nil, 7)
 check(t and t.full == "BN:Friend#1234" and t.more._text == "+1 more", "a second whisper did not replace the toast and count the first")
+-- the toast's close X dismisses it
+check(t and t.close, "the toast has no close button")
+if t and t.close then Fire(t.close, "OnClick", "LeftButton") end
+check(t and not t._shown, "the toast's close button did not hide it")
 -- Edit Mode shows the toast anchor, leaving it hides it
 callbacks["EditMode.Enter"]()
 local a = rawget(_G, "WhoAreYouPeopleToastAnchor")
@@ -279,6 +301,30 @@ for _, name in ipairs(UISpecialFrames) do onEsc[name] = true end
 if not onEsc.WhoAreYouPeopleSettings or onEsc.WhoAreYouPeopleMessenger then
   failures = failures + 1
   print("FAIL Esc should close the settings window and leave the Whispers window open")
+end
+
+-- keyboard: while the Whispers window is open, Enter goes to its reply box and
+-- shift-clicked links go into it; closing hands Enter back; combat delays both
+do
+  local m, key = WhoAreYouPeopleMessenger, rawget(_G, "WhoAreYouPeopleReplyKey")
+  -- the click-everything loop above right-clicks every row, which removes the conversations
+  WhisperInfoDB.convos["Addled Ark"] = { msgs = {}, unread = 0 }
+  m:Show(); Fire(m, "OnShow")
+  check(overrides.ENTER == "WhoAreYouPeopleReplyKey", "opening the Whispers window did not point Enter at its reply box")
+  Fire(key, "OnClick", "LeftButton")
+  check(m.reply._focus, "pressing Enter did not put the cursor in the reply box")
+  m.reply._text = ""
+  ChatEdit_InsertLink("|cff9d9d9d|Hitem:2589::::::::|h[Linen Cloth]|h|r")
+  check(m.reply._text:find("Linen Cloth", 1, true), "a shift-clicked item was not linked in the reply box")
+  m.reply:ClearFocus()
+  m:Hide(); Fire(m, "OnHide")
+  check(overrides.ENTER == nil, "closing the Whispers window did not give Enter back to chat")
+  inCombat = true
+  m:Show(); Fire(m, "OnShow")
+  check(overrides.ENTER == nil, "a key binding was changed during combat")
+  inCombat = false
+  Fire(key, "OnEvent", "PLAYER_REGEN_ENABLED")
+  check(overrides.ENTER == "WhoAreYouPeopleReplyKey", "Enter was not pointed at the reply box after combat ended")
 end
 
 -- dragging the Whispers window's corner grip saves its size and position
