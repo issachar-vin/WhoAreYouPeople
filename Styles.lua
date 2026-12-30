@@ -160,6 +160,14 @@ local function TemplateCheck(parent, labelText, onClick)
 end
 forever.Check = TemplateCheck
 
+-- a close X that hides frame; the stock one for the Blizzard-drawn looks
+function forever.CloseButton(frame, size)
+  local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+  close:SetSize(size or 32, size or 32)
+  close:SetScript("OnClick", function() frame:Hide() end)
+  return close
+end
+
 function forever.Panel(frame, alpha)
   Backdrop(frame, TOOLTIP_BACKDROP, 0, 0, 0, alpha or 0.9)
   frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
@@ -258,8 +266,7 @@ function classic.Window(name, w, h, titleText, strata, keepOnEsc)
   f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   f.title:SetPoint("TOP", header, "TOP", 0, -14)
   f.title:SetText(titleText)
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-  close:SetPoint("TOPRIGHT", -4, -4)
+  classic.CloseButton(f):SetPoint("TOPRIGHT", -4, -4)
   return f
 end
 
@@ -397,6 +404,19 @@ function eui.Input(parent)
   return eb
 end
 
+-- a dim X that brightens on hover and hides frame
+function eui.CloseButton(frame, size)
+  local close = CreateFrame("Button", nil, frame)
+  close:SetSize(size or 28, size or 28)
+  local x = eui.Text(close, 16, LOOK.dim)
+  x:SetPoint("CENTER", 0, 1)
+  x:SetText("×")
+  close:SetScript("OnEnter", function() x:SetTextColor(1, 1, 1, 1) end)
+  close:SetScript("OnLeave", function() x:SetTextColor(1, 1, 1, LOOK.dim) end)
+  close:SetScript("OnClick", function() frame:Hide() end)
+  return close
+end
+
 -- dark title bar with an accent rule under it and a close X
 function eui.Window(name, w, h, titleText, strata, keepOnEsc)
   local f = CreateFrame("Frame", name, UIParent)
@@ -412,15 +432,7 @@ function eui.Window(name, w, h, titleText, strata, keepOnEsc)
   f.title:SetPoint("LEFT", bar, "LEFT", 12, 0)
   f.title:SetText(titleText)
 
-  local close = CreateFrame("Button", nil, f)
-  close:SetSize(28, 28)
-  close:SetPoint("TOPRIGHT")
-  local x = eui.Text(close, 16, LOOK.dim)
-  x:SetPoint("CENTER", 0, 1)
-  x:SetText("×")
-  close:SetScript("OnEnter", function() x:SetTextColor(1, 1, 1, 1) end)
-  close:SetScript("OnLeave", function() x:SetTextColor(1, 1, 1, LOOK.dim) end)
-  close:SetScript("OnClick", function() f:Hide() end)
+  eui.CloseButton(f):SetPoint("TOPRIGHT")
   return f
 end
 
